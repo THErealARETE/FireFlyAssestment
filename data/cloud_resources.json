@@ -1,0 +1,28 @@
+[
+  {
+    "id": "bucket-1",
+    "type": "aws_s3_bucket",
+    "name": "my-app-storage",
+    "tags": {
+      "Environment": "production",
+      "totalAmount": "17kb"
+    },
+    "region": "us-east-1"
+  },
+  {
+    "id": "instance-2",
+    "type": "aws_instance",
+    "name": "web-server",
+    "instance_type": "t3.medium",
+    "tags": {
+      "Role": "frontend"
+    }
+  },
+  {
+    "id": "sg-3",
+    "type": "aws_security_group",
+    "name": "api-sg",
+    "description": "Security group for API",
+    "vpc_id": "vpc-abc123"
+  }
+]

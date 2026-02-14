@@ -1,0 +1,17 @@
+# LocalStack S3 for analyzer report (bonus)
+# Run: docker compose up -d
+# Then: python scripts/upload_report_to_s3.py
+services:
+  localstack:
+    build:
+      context: ./docker
+      dockerfile: Dockerfile
+    container_name: firefly-localstack
+    ports:
+      - "4566:4566"
+    environment:
+      SERVICES: s3
+      DEBUG: "0"
+      AWS_DEFAULT_REGION: us-east-1
+    volumes:
+      - ./docker/init-s3.sh:/etc/localstack/init/ready.d/init-s3.sh:ro
