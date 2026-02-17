@@ -15,7 +15,7 @@ python -m src.analyzer -o report.json
 pytest tests/ -v
 ```
 
-Mock data is in `data/cloud_resources.json` and `data/iac_resources.json`. When you get the real files from the company, replace those two files. If they use something other than `id` to identify resources, change `get_resource_key()` in `src/analyzer.py`.
+Mock data is in `data/cloud_resources.json` and `data/iac_resources.json`. When you get the real files from the company, replace those two files. If they use something other than `id` to identify resources, change `get_resource_key()` in `src/comparator.py`.
 
 ## Usage
 
@@ -31,6 +31,12 @@ Custom paths and save to file:
 python -m src.analyzer --cloud path/to/cloud.json --iac path/to/iac.json -o report.json
 ```
 
+One-step run and upload to S3 (LocalStack):
+
+```bash
+python -m src.analyzer -o report.json --upload-s3
+```
+
 In code:
 
 ```python
@@ -43,7 +49,7 @@ report = analyze(cloud_list, iac_list)
 
 ## Report format
 
-Each entry has: `CloudResourceItem`, `IacResourceItem`, `State` (Missing | Match | Modified), and `ChangeLog`. When state is Modified, ChangeLog lists differences as `KeyName`, `CloudValue`, `IacValue`. Matching uses the resource `id` (or `type:name` if no id). Nested fields are compared with dot notation (e.g. `tags.totalAmount`).
+Each entry has: `CloudResourceItem`, `IacResourceItem`, `State` (Missing | Match | Modified), and `ChangeLog`. When state is Modified, ChangeLog lists differences as `KeyName`, `CloudValue`, `IacValue`. Matching uses the resource `id` (or `type:name` if no id). Nested fields use dot notation (e.g. `tags.totalAmount`); list elements use index paths (e.g. `rules[0].port`).
 
 ## Bonus: LocalStack S3
 
@@ -53,7 +59,13 @@ With Docker running:
 docker compose up -d
 ```
 
-Wait a few seconds, then:
+Wait a few seconds, then either:
+
+```bash
+python -m src.analyzer -o report.json --upload-s3
+```
+
+or the standalone script:
 
 ```bash
 python scripts/upload_report_to_s3.py
@@ -72,9 +84,6 @@ print(c.get_object(Bucket='analyzer-reports', Key='analyzer-report.json')['Body'
 
 Env vars (endpoint, bucket, credentials) are not in the repo; set them in a local `.env` or use the values from the email.
 
-## What to submit
-
-Send the repo (or a zip) with the source code, `requirements.txt`, and this README. If the company gave you different JSON files, drop them into `data/` and re-run; tweak `get_resource_key()` only if their resources use a different identifier.
 
 ## Project structure
 
@@ -93,7 +102,11 @@ FireFlyAssestment/
 │   └── upload_report_to_s3.py
 ├── src/
 │   ├── __init__.py
-│   └── analyzer.py
+│   ├── analyzer.py
+│   ├── cli.py
+│   ├── comparator.py
+│   ├── models.py
+│   └── s3_upload.py
 └── tests/
     └── test_analyzer.py
 ```

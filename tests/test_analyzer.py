@@ -31,6 +31,12 @@ def test_flatten_dict():
     assert flat == {"tags.totalAmount": "17kb", "tags.env": "prod"}
 
 
+def test_flatten_dict_with_list_index_paths():
+    d = {"rules": [{"port": 80}, {"port": 443}]}
+    flat = flatten_dict(d)
+    assert flat == {"rules[0].port": 80, "rules[1].port": 443}
+
+
 def test_get_resource_key_by_id():
     r = {"id": "bucket-1", "type": "aws_s3_bucket"}
     assert get_resource_key(r) == "bucket-1"
@@ -100,3 +106,15 @@ def test_run_analyzer_integration():
         and e[KEY_IAC_VALUE] == "22kb"
         for e in modified[KEY_CHANGELOG]
     )
+
+
+def test_analyze_modified_list_index_paths():
+    cloud = [{"id": "r1", "rules": [{"port": 80}]}]
+    iac = [{"id": "r1", "rules": [{"port": 443}]}]
+    report = analyze(cloud, iac)
+    assert len(report) == 1
+    assert report[0][KEY_STATE] == STATE_MODIFIED
+    assert len(report[0][KEY_CHANGELOG]) == 1
+    assert report[0][KEY_CHANGELOG][0][KEY_KEYNAME] == "rules[0].port"
+    assert report[0][KEY_CHANGELOG][0][KEY_CLOUD_VALUE] == 80
+    assert report[0][KEY_CHANGELOG][0][KEY_IAC_VALUE] == 443
